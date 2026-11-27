@@ -10,9 +10,9 @@ public interface TropicoService {
 
     Optional<Resource> findById(int id);
 
-    Resource create(Resource r);
-
-    boolean update(int id, Resource r);
+    boolean update(int id, Resource newResource);
 
     boolean delete(int id);
+
+    Resource create(Resource r);
 }

@@ -1,6 +1,7 @@
 package org.generation.italy.javita158.services.tropico;
 
 import org.generation.italy.javita158.model.tropico.Resource;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -9,12 +10,12 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 
-@Service // Indica a Spring che questa classe è un Service e può essere iniettata nei Controller
-//@Component puù essere usata al posto di @Service, indica che è una componente, meglio Service che è più specifica
+@Service // Comunica a spring che la classe seguente è una componente iniettabile, così che qaundo incontra un costruttore che si aspetta una variabile da iniettare di questo tipo, capisce che deve creare  einiettare un oggetto di questo tipo
+@Profile("in-memory & !company")
 public class InMemoryTropicoService implements TropicoService {
 
-    private int idGenerator = 3;
-    private final Map<Integer, Resource> resources = new HashMap<>(
+    private static int idGenerator = 3;
+    private static Map<Integer, Resource> resources = new HashMap<>(
             Map.of(
                     1, new Resource(1, "steel", BigDecimal.TWO, true),
                     2, new Resource(2, "coal", BigDecimal.ONE, false)
@@ -32,20 +33,16 @@ public class InMemoryTropicoService implements TropicoService {
     }
 
     @Override
-    public Resource create(Resource r) {
-        int id = idGenerator++;
-        r.setId(id);
-        resources.put(id, r);
-        return r;
-    }
+    public boolean update(int id, Resource newResource) {
 
-    @Override
-    public boolean update(int id, Resource r) {
-        if (!resources.containsKey(id)) {
+        Resource originResource = resources.get(id);
+        if (originResource == null) {
             return false;
         }
-        r.setId(id);
-        resources.put(id, r);
+        originResource.setName(newResource.getName());
+        originResource.setBaseMarketPrice(newResource.getBaseMarketPrice());
+        originResource.setProcessed(newResource.getProcessed());
+
         return true;
     }
 
@@ -53,5 +50,14 @@ public class InMemoryTropicoService implements TropicoService {
     public boolean delete(int id) {
         Resource old = resources.remove(id);
         return old != null;
+    }
+
+    @Override
+    public Resource create(Resource r) {
+
+        int id = idGenerator++;
+        r.setId(id);
+        resources.put(id, r);
+        return r;
     }
 }

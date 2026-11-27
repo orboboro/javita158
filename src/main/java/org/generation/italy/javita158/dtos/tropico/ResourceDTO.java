@@ -1,7 +1,5 @@
 package org.generation.italy.javita158.dtos.tropico;
-
 import org.generation.italy.javita158.model.tropico.Resource;
-
 import java.math.BigDecimal;
 
 public class ResourceDTO {
@@ -11,20 +9,24 @@ public class ResourceDTO {
     private BigDecimal baseMarketPrice;
     private String processed;
     public final static String PROCESSED = "PROCESSED";
-    public final static String NOT_PROCESSED = "NOT PROCESSED";
+    public final static String NOT_PROCESSED = "NOT_PROCESSED";
 
-    public ResourceDTO(Resource r){
+    public ResourceDTO(Resource r) {
         this.id = r.getId();
         this.name = r.getName();
         this.baseMarketPrice = r.getBaseMarketPrice();
-        this.processed = r.getProcessed()? PROCESSED : NOT_PROCESSED;
+        this.processed = r.getProcessed() ? PROCESSED : NOT_PROCESSED;
     }
 
-    public ResourceDTO(){
+    public ResourceDTO() {
     }
 
-    public Resource toResource(){
-        return new Resource(id, name, baseMarketPrice, processed.equals(PROCESSED));
+    public Resource toResource() {
+        return new Resource(
+                this.id,
+                this.name,
+                this.baseMarketPrice,
+                this.processed.equals(PROCESSED));
     }
 
     public Integer getId() {
@@ -35,12 +37,12 @@ public class ResourceDTO {
         this.id = id;
     }
 
-    public String getName() {
-        return name;
+    public String getProcessed() {
+        return processed;
     }
 
-    public void setName(String name) {
-        this.name = name;
+    public void setProcessed(String processed) {
+        this.processed = processed;
     }
 
     public BigDecimal getBaseMarketPrice() {
@@ -51,12 +53,11 @@ public class ResourceDTO {
         this.baseMarketPrice = baseMarketPrice;
     }
 
-    public String getProcessed() {
-        return processed;
+    public String getName() {
+        return name;
     }
 
-    public void setProcessed(String processed) {
-        this.processed = processed;
+    public void setName(String name) {
+        this.name = name;
     }
-
 }
