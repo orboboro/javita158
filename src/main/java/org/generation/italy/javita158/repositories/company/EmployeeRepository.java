@@ -1,7 +1,10 @@
 package org.generation.italy.javita158.repositories.company;
 
+import org.generation.italy.javita158.dtos.company.EmployeeManagerView;
 import org.generation.italy.javita158.model.company.Employee;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -29,11 +32,21 @@ public interface EmployeeRepository extends JpaRepository<Employee, Integer> {
     // Dato Integer managerId, trovare i subordinati DIRETTI di quel responsabile.
     // Restituire List<Employee> nelle due versioni. Non cercare l'intera gerarchia.
     // Escludere i dipendenti senza manager; usare l'id, non il cognome del responsabile.
+    List<Employee> findByManager_Id(Integer managerId);
+    @Query("select e from Employee e where e.manager.id = :managerId")
+    List<Employee> findByManagerIdJPQL(@Param("managerId") Integer managerId);
 
     // TODO EM5 [Livello 3 - JPQL, LEFT JOIN + DTO]
     // Restituire List<EmployeeManagerView> con employeeId, lastName e managerLastName.
     // Includere TUTTI i dipendenti: managerLastName sarà null per chi non ha manager.
     // Usare SELECT NEW con la classe fornita e ordinare per employeeId crescente.
+    @Query("""
+        select new org.generation.italy.javita158.dtos.company.EmployeeManagerView(e.id, e.lastName, m.lastName)
+        from Employee e left join e.manager m
+        order by e.id
+        """
+    )
+    List<EmployeeManagerView> getEmployeeViewJPQL();
 
     // TODO EM6 [Livello 5 - JPQL, SOTTOQUERY CORRELATA]
     // Restituire List<Employee> che hanno gestito più di long minimumOrders ordini.

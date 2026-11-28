@@ -3,6 +3,8 @@ package org.generation.italy.javita158.repositories.company;
 import org.generation.italy.javita158.model.company.Category;
 import org.generation.italy.javita158.model.company.Customer;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 
@@ -32,6 +34,8 @@ public interface CustomerRepository extends JpaRepository<Customer, Integer> {
     // TODO CU5 [Livello 3 - JPQL]
     // Riscrivere CU3 con @Query, parametri nominati e lo stesso ordinamento.
     // Confrontare la sequenza degli id restituiti dalle due versioni.
+    @Query("select c from Customer c where c.country = :country and c.city = :city order by c.companyName, c.id")
+    List<Customer> findByCountryAndCityJPQL(@Param("country") String country, @Param("city") String city);
 
     // TODO CU6 [Livello 4 - DERIVATA, PAGE]
     // Come CU1, ma restituire Page<Customer> e accettare anche Pageable.
