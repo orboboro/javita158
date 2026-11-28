@@ -17,6 +17,7 @@ public interface OrderDetailRepository extends JpaRepository<OrderDetail, OrderD
     // TODO OD2 [Livello 3 - DERIVATA]
     // Dato Integer orderId, restituire tutti i dettagli di quell'ordine: List<OrderDetail>.
     // Attraversare order.id. Non confondere l'id dell'ordine con l'intera chiave del dettaglio.
+    List<OrderDetail> findByOrder_Id(Integer orderId);
 
     // TODO OD3 [Livello 3 - JPQL, PIÙ JOIN]
     // Dato String categoryName, trovare i dettagli che contengono prodotti della
