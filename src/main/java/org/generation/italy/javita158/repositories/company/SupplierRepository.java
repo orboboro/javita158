@@ -2,6 +2,8 @@ package org.generation.italy.javita158.repositories.company;
 
 import org.generation.italy.javita158.model.company.Supplier;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.util.Collection;
 import java.util.List;
@@ -27,6 +29,10 @@ public interface SupplierRepository extends JpaRepository<Supplier, Integer> {
     // TODO SU4 [Livello 3 - JPQL]
     // Riscrivere SU2 con IN e un parametro nominato; restituire List<Supplier>.
     // Confrontare gli insiemi di id, senza presumere un ordine implicito.
+    @Query("""
+        select s from Supplier s where s.country in :countries
+    """)
+    List<Supplier> findByCountryInJPQL(@Param("countries") Collection<String> countries);
 
     // TODO SU5 [Livello 5 - JPQL, EXISTS]
     // Dato BigDecimal threshold, trovare i fornitori con almeno un prodotto
