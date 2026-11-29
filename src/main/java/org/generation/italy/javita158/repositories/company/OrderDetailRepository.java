@@ -3,6 +3,8 @@ package org.generation.italy.javita158.repositories.company;
 import org.generation.italy.javita158.model.company.OrderDetail;
 import org.generation.italy.javita158.model.company.OrderDetailId;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 
@@ -23,6 +25,14 @@ public interface OrderDetailRepository extends JpaRepository<OrderDetail, OrderD
     // Dato String categoryName, trovare i dettagli che contengono prodotti della
     // categoria richiesta. Restituire List<OrderDetail>, ordinata per order.id e product.id.
     // Seguire product.category; non esiste un attributo category su OrderDetail.
+    @Query(
+        """
+       select od
+       from OrderDetail od join od.product p join p.category c
+       where c.categoryName = :category
+       order by od.order.id, p.id
+       """)
+    List<OrderDetail> findOrderDetailByProductCategoryJPQL(@Param("category") String categoryName);
 
     // TODO OD4 [Livello 5 - JPQL, AGGREGAZIONE SCALARE]
     // Dato Integer orderId, calcolare il totale dell'ordine come BigDecimal:
