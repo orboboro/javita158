@@ -2,6 +2,8 @@ package org.generation.italy.javita158.repositories.company;
 
 import org.generation.italy.javita158.model.company.Category;
 import org.generation.italy.javita158.model.company.Customer;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -41,6 +43,7 @@ public interface CustomerRepository extends JpaRepository<Customer, Integer> {
     // Come CU1, ma restituire Page<Customer> e accettare anche Pageable.
     // Dal chiamante richiedere pagine di 5, ordinate per companyName e poi id.
     // Controllare contenuto, totale, numero di pagine e una pagina oltre la fine.
+    Page<Customer> findByCountry(String country, Pageable pageable);
 
     // TODO CU7 [Livello 5 - JPQL, NOT EXISTS]
     // Restituire List<Customer> dei clienti che non hanno mai fatto ordini, per id.

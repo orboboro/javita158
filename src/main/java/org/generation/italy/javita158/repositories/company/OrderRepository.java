@@ -1,6 +1,9 @@
 package org.generation.italy.javita158.repositories.company;
 
 import org.generation.italy.javita158.model.company.Order;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -53,13 +56,20 @@ public interface OrderRepository extends JpaRepository<Order, Integer> {
     // Dati String shipCountry e Pageable, restituire Slice<Order> degli ordini spediti
     // verso quel paese (qui si filtra la destinazione, non il paese del cliente).
     // Includere anche ordini in attesa di spedizione. Ordinare dal chiamante per id.
-    // Spiegare perché Slice offre hasNext(), ma non getTotalElements().
+    // Spiegare perché Slice offre hasNext(), ma non getTotalElements(). PERCHE' FA UNA SOLA QUERY (NON FA ANCHE UNA QUERY DI COUNT) QUINDI NON SA IL TOTALE. NELLA SUA UNICA QUERY INOLTRE METTE UN LIMIT N+1 DOVE N E' IL NUMERO DI RIGHE CHE IL CHIAMANTE DICHIARA DI VOLER VEDERE NELLA SLICE
+    Slice<Order> findByShipCountry(String shipCountry, Pageable pageable);
 
     // TODO OR6 [Livello 4 - JPQL, PAGE E PIÙ RELAZIONI]
     // Dati String country, Integer managerId e Pageable, cercare gli ordini il cui
     // cliente vive nel paese richiesto E il cui employee ha quel manager diretto.
     // Restituire Page<Order>; escludere cliente o manager assenti. Ordinare per id
     // tramite Pageable. Questo percorso è più lungo, ma non implica GROUP BY.
+    @Query("""
+        select o
+        from Order o join o.customer c join o.employee e
+        where c.country = :country and e.manager.id = :managerId
+    """)
+    Page<Order> findByCountryAndEmployeeManager(@Param("country") String country, @Param("managerId") Integer managerId, Pageable pageable);
 
     // TODO OR7 [Livello 5 - JPQL, SOTTOQUERY CORRELATA]
     // Trovare gli ordini con freight maggiore della media degli ordini dello STESSO
