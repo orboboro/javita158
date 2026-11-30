@@ -4,6 +4,8 @@ import org.generation.italy.javita158.model.company.Order;
 import org.generation.italy.javita158.model.company.OrderDetail;
 import org.generation.italy.javita158.model.company.OrderDetailId;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 
@@ -13,16 +15,25 @@ public interface OrderDetailRepository extends JpaRepository<OrderDetail, OrderD
     // TODO OD1 [Livello 2 - DERIVATA]
     // Dato Integer minimum, trovare i dettagli con quantity >= minimum.
     // Restituire List<OrderDetail>. L'attributo Java è quantity, la colonna SQL è qty.
-	List<OrderDetail> fondByQuantityGreaterThanEqual (Integer minimum);
+	List<OrderDetail> findByQuantityGreaterThanEqual (Integer minimum);
 
     // TODO OD2 [Livello 3 - DERIVATA]
     // Dato Integer orderId, restituire tutti i dettagli di quell'ordine: List<OrderDetail>.
     // Attraversare order.id. Non confondere l'id dell'ordine con l'intera chiave del dettaglio.
+	List<OrderDetail> findByOrderId(Integer orderId);
 
     // TODO OD3 [Livello 3 - JPQL, PIÙ JOIN]
     // Dato String categoryName, trovare i dettagli che contengono prodotti della
     // categoria richiesta. Restituire List<OrderDetail>, ordinata per order.id e product.id.
     // Seguire product.category; non esiste un attributo category su OrderDetail.
+	@Query("""
+			select od from OrderDetail od
+				join od.product p
+					join p.category c
+						where c.categoryName = :categoryName
+							order by od.oder.id asc, p.id asc
+			""")
+	List<OrderDetail> findByProductCategoryName (@Param("categoryName")String categoryName);
 
     // TODO OD4 [Livello 5 - JPQL, AGGREGAZIONE SCALARE]
     // Dato Integer orderId, calcolare il totale dell'ordine come BigDecimal:

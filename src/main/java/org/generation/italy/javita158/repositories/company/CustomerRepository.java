@@ -2,6 +2,8 @@ package org.generation.italy.javita158.repositories.company;
 
 import org.generation.italy.javita158.model.company.Customer;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 
@@ -25,11 +27,17 @@ public interface CustomerRepository extends JpaRepository<Customer, Integer> {
     // TODO CU4 [Livello 2 - DERIVATA]
     // Dato String text, cercare companyName che CONTIENE il testo, ignorando il caso.
     // Restituire List<Customer>. Provare la stessa parola con maiuscole diverse.
-	List<Customer> findCompanyNameContainingIgnoreCase (String text);
+	List<Customer> findByCompanyNameContainingIgnoreCase (String text);
 
     // TODO CU5 [Livello 3 - JPQL]
     // Riscrivere CU3 con @Query, parametri nominati e lo stesso ordinamento.
     // Confrontare la sequenza degli id restituiti dalle due versioni.
+	@Query("""
+		select c from Customer c
+			where c.city = :country and c.country = :companyName
+				order by c.companyName ASC, c.id ASC
+	""")
+	List<Customer> findByCountryAndCityOrderByCompanyNameAscIdAscJPQL (@Param("contry")String country, @Param("city") String city);
 
     // TODO CU6 [Livello 4 - DERIVATA, PAGE]
     // Come CU1, ma restituire Page<Customer> e accettare anche Pageable.

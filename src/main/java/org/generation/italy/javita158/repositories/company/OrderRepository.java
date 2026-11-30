@@ -2,6 +2,8 @@ package org.generation.italy.javita158.repositories.company;
 
 import org.generation.italy.javita158.model.company.Order;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -24,11 +26,24 @@ public interface OrderRepository extends JpaRepository<Order, Integer> {
     // Dato String country, trovare gli ordini di clienti residenti in quel paese.
     // Restituire List<Order>. Usare customer.country, NON shipCountry (destinazione).
     // Gli ordini senza cliente non devono corrispondere.
+	List<Order> findByCustomerCountry (String country);
+
+	@Query("""
+			select o from Order o
+				join o.customer c
+					where c.country = :country
+			""")
+	List<Order> findByCustomerCountryJPQL (@Param("country")String country);
 
     // TODO OR4 [Livello 3 - JPQL, CONFRONTO FRA ATTRIBUTI]
     // Trovare gli ordini spediti DOPO la loro requiredDate: List<Order> per id.
     // Escludere ordini non spediti e ordini spediti esattamente alla data richiesta.
     // Non serve una data in ingresso: confrontare i due attributi dello stesso ordine.
+	@Query("""
+			select o from Order o
+				where o.requiredDate < o.shippedDate
+			""")
+	List<Order> findLateShippedOrders ();
 
     // TODO OR5 [Livello 4 - DERIVATA, SLICE]
     // Dati String shipCountry e Pageable, restituire Slice<Order> degli ordini spediti

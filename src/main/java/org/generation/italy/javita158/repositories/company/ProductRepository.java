@@ -12,10 +12,12 @@ public interface ProductRepository extends JpaRepository<Product, Integer> {
     // TODO PR1 [Livello 1 - DERIVATA]
     // Dato BigDecimal threshold, trovare i prodotti con unitPrice strettamente minore.
     // Restituire List<Product>. Un prodotto esattamente sulla soglia va escluso.
+	List<Product> findUnitPriceLowerThan (BigDecimal threshold);
 
     // TODO PR2 [Livello 1 - DERIVATA]
     // Dato Integer status, restituire List<Product> con quel valore di discontinued.
     // Provare 0 (in vendita) e 1 (ritirato). Non usare True/False nel nome del metodo.
+	List<Product> findBy (Integer status);
 
     // TODO PR3 [Livello 2 - DERIVATA]
     // Dati BigDecimal minimum e maximum, cercare unitPrice fra gli estremi INCLUSI.
