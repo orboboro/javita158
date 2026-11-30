@@ -1,7 +1,7 @@
 package org.generation.italy.javita158.repositories.company;
 
-import org.generation.italy.javita158.dtos.company.EmployeeManagerView;
 import org.generation.italy.javita158.model.company.Employee;
+import org.generation.italy.javita158.repositories.company.projections.EmployeeManagerView;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
