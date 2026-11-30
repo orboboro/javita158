@@ -14,7 +14,7 @@ public interface ShipperRepository extends JpaRepository<Shipper, Integer> {
     // TODO SH2 [Livello 2 - DERIVATA]
     // Dato String prefix, cercare i corrieri il cui companyName INIZIA con quel testo.
     // Ignorare il caso; restituire List<Shipper>, ordinata per companyName e poi id.
-	List<Shipper> findByCompanyNameStartingWithIgnoreCaseOrderByCompanyNameId(String prefix);
+	List<Shipper> findByCompanyNameStartingWithIgnoreCaseOrderByCompanyNameAscIdAsc(String prefix);
 
     // TODO SH3 [Livello 5 - JPQL, NOT EXISTS]
     // Trovare i corrieri mai utilizzati da un ordine: List<Shipper> in ordine di id.

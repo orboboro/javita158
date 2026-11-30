@@ -13,7 +13,7 @@ public interface OrderDetailRepository extends JpaRepository<OrderDetail, OrderD
     // TODO OD1 [Livello 2 - DERIVATA]
     // Dato Integer minimum, trovare i dettagli con quantity >= minimum.
     // Restituire List<OrderDetail>. L'attributo Java è quantity, la colonna SQL è qty.
-	List<OrderDetail> fondByQuantityGreaterThanEqual (Integer minimum);
+	List<OrderDetail> findByQuantityGreaterThanEqual (Integer minimum);
 
     // TODO OD2 [Livello 3 - DERIVATA]
     // Dato Integer orderId, restituire tutti i dettagli di quell'ordine: List<OrderDetail>.
