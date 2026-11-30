@@ -27,9 +27,10 @@ import static org.assertj.core.api.Assertions.assertThat;
  *
  * Esecuzione: mvn -B -Dtest=CategoryRepositoryTest test
  */
-@DataJpaTest(showSql = false)
+@DataJpaTest(showSql = false) // Bisogna caricare il framework spring che sia chiama springDataJpa, che è proprio ciò che crea le classe concrete di repository che implementano le interfacce repository scritte da me (il parametro diììspecifica solo che non vogliamo vedere le query che genrano i metodi delle repository che chiamiamo)
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE) // In un caso reale, è buona norma sostituire il database con un database di test
-@ActiveProfiles("company")
+@ActiveProfiles("company") // Specifica che vogliamo lavorare col profilo "company"
+// @Sql specifica una query di inerimento che viene eseguito prima di ogni test: il test non deve dipendere dai dati già presenti sul database (che chiunque può combiare o eliminarli
 @Sql(statements = """
         insert into categories (categoryid, categoryname, description) values
             (-9101, '__CA1_MATCH__', 'Prima categoria del test'),
@@ -37,6 +38,7 @@ import static org.assertj.core.api.Assertions.assertThat;
             (-9103, '__CA1_MATCH__X', 'Nome più lungo'),
             (-9104, '__ca1_match__', 'Nome in minuscolo');
         """)
+// Non ci sarà bisogno di eliminare questi dati aggiunti perché nei test ogni transazione verrà rollbackata
 class CategoryRepositoryTest {
 
     @Autowired // Segnala che facciamo field injaction: questa variabile sarà generata da Spring e iniettata come valore del field
