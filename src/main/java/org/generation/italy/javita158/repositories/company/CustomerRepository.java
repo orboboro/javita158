@@ -2,6 +2,7 @@ package org.generation.italy.javita158.repositories.company;
 
 import org.generation.italy.javita158.model.company.Category;
 import org.generation.italy.javita158.model.company.Customer;
+import org.generation.italy.javita158.repositories.company.projections.CustomerOrderSummary;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -48,6 +49,13 @@ public interface CustomerRepository extends JpaRepository<Customer, Integer> {
     // TODO CU7 [Livello 5 - JPQL, NOT EXISTS]
     // Restituire List<Customer> dei clienti che non hanno mai fatto ordini, per id.
     // La sottoquery deve correlare Order.customer al cliente della query esterna.
+    @Query("""
+        select c from Customer c where not exists (
+            select 1 from Order o where o.customer = c
+            )
+        order by c.id
+    """)
+    List<Customer> findCustomerWithoutOrders();
 
     // TODO CU8 [Livello 5 - JPQL, GROUP BY/HAVING + DTO]
     // Dato long minimumOrders >= 1, produrre una riga per cliente con almeno N ordini.
@@ -55,4 +63,15 @@ public interface CustomerRepository extends JpaRepository<Customer, Integer> {
     // Usare il DTO già fornito e SELECT NEW; raggruppare per id e nome del cliente.
     // Escludere ordini senza cliente; ordinare per conteggio decrescente, poi id.
     // Due clienti con lo stesso nome devono restare due gruppi distinti.
+    @Query("""
+        select new CustomerOrderSummary(c.customerId, c.companyName, orderCount)
+        from Customer c
+        where :minimumOrders < (
+            select count(*) orderCount
+            from Order o
+            group by o.customer.id
+            )
+    """)
+    List<CustomerOrderSummary> findWithMinimumOrders(@Param("minimumOrders") long minimumOrders);
+
 }
