@@ -67,14 +67,15 @@ public interface OrderRepository extends JpaRepository<Order, Integer> {
            SELECT o FROM Order o
            JOIN o.customer c
            JOIN o.employee e
-           JOIN Employee m
+           JOIN e.manager m
            WHERE c.country = :country
-             AND m.id = :manager
+             AND m.id = :managerId
            """)
     Page<Order> findByCustomerCountryAndEmployeeManagerId(
             @Param("country") String country,
             @Param("managerId") Integer managerId,
             Pageable pageable);
+
 
 
     // TODO OR7 [Livello 5 - JPQL, SOTTOQUERY CORRELATA]

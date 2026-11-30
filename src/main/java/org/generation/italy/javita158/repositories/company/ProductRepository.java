@@ -63,6 +63,13 @@ public interface ProductRepository extends JpaRepository<Product, Integer> {
     @Query("SELECT p FROM Product p JOIN p.category c WHERE c.categoryName = :categoryName")
     Page<Product> findPageByCategoryName(@Param("categoryName") String categoryName, Pageable pageable);
 
+    // Versione facoltativa con countQuery esplicita
+    @Query(
+            value = "SELECT p FROM Product p JOIN p.category c WHERE c.categoryName = :categoryName",
+            countQuery = "SELECT COUNT(p) FROM Product p JOIN p.category c WHERE c.categoryName = :categoryName"
+    )
+    Page<Product> findPageByCategoryNameWithCountQuery(@Param("categoryName") String categoryName, Pageable pageable);
+
     // TODO PR7 [Livello 4 - JPQL, JOIN FETCH]
     // Dato Integer id, restituire Optional<Product> caricando anche category e supplier
     // nella stessa SELECT. Restituire Optional.empty() se l'id non esiste.
