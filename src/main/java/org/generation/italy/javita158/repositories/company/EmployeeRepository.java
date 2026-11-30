@@ -1,6 +1,7 @@
 package org.generation.italy.javita158.repositories.company;
 
 import org.generation.italy.javita158.model.company.Employee;
+import org.generation.italy.javita158.repositories.company.projections.EmployeeManagerView;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -39,10 +40,25 @@ public interface EmployeeRepository extends JpaRepository<Employee, Integer> {
     // Restituire List<EmployeeManagerView> con employeeId, lastName e managerLastName.
     // Includere TUTTI i dipendenti: managerLastName sarà null per chi non ha manager.
     // Usare SELECT NEW con la classe fornita e ordinare per employeeId crescente.
-
+    @Query("""
+        SELECT NEW org.generation.italy.javita158.repositories.company.projections.EmployeeManagerView(e.id, e.lastName, m.lastName)
+        FROM Employee e left join e.manager m
+        ORDER BY e.id ASC
+        """)
+    List<EmployeeManagerView> findAllEmployeeManagerViews();
 
     // TODO EM6 [Livello 5 - JPQL, SOTTOQUERY CORRELATA]
     // Restituire List<Employee> che hanno gestito più di long minimumOrders ordini.
     // minimumOrders >= 0; confronto strettamente maggiore; ordinamento per id.
     // Contare gli Order il cui employee è il dipendente della query esterna.
+    @Query("""
+        SELECT e
+        FROM Employee e
+        WHERE (
+            SELECT COUNT(o)
+            FROM Order o
+            WHERE o.employee = e) > :minimumOrders
+        ORDER BY e.id ASC
+    """)
+    List<Employee> findEmployeesWithMoreThanOrders(@Param("minimumOrders") long minimumOrders);
 }

@@ -1,6 +1,9 @@
 package org.generation.italy.javita158.repositories.company;
 
 import org.generation.italy.javita158.model.company.Customer;
+import org.generation.italy.javita158.repositories.company.projections.CustomerOrderSummary;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -40,10 +43,22 @@ public interface CustomerRepository extends JpaRepository<Customer, Integer> {
     // Come CU1, ma restituire Page<Customer> e accettare anche Pageable.
     // Dal chiamante richiedere pagine di 5, ordinate per companyName e poi id.
     // Controllare contenuto, totale, numero di pagine e una pagina oltre la fine.
+    Page<Customer> findByCountry(String country, Pageable pageable);
 
     // TODO CU7 [Livello 5 - JPQL, NOT EXISTS]
     // Restituire List<Customer> dei clienti che non hanno mai fatto ordini, per id.
     // La sottoquery deve correlare Order.customer al cliente della query esterna.
+    @Query("""
+        SELECT c
+        FROM Customer c
+        WHERE NOT EXISTS (
+            SELECT o
+            FROM Order o
+            WHERE o.customer = c
+            )
+        ORDER BY c.id
+    """)
+    List<Customer> findAllCustomersWithoutOrders();
 
     // TODO CU8 [Livello 5 - JPQL, GROUP BY/HAVING + DTO]
     // Dato long minimumOrders >= 1, produrre una riga per cliente con almeno N ordini.
@@ -51,4 +66,12 @@ public interface CustomerRepository extends JpaRepository<Customer, Integer> {
     // Usare il DTO già fornito e SELECT NEW; raggruppare per id e nome del cliente.
     // Escludere ordini senza cliente; ordinare per conteggio decrescente, poi id.
     // Due clienti con lo stesso nome devono restare due gruppi distinti.
+    @Query("""
+        SELECT NEW org.generation.italy.javita158.repositories.company.projections.CustomerOrderSummary(c.id, c.companyName, COUNT(o) AS orderCount)
+        FROM Customer c JOIN c.orders o
+        GROUP BY c.id, c.companyName
+        HAVING COUNT(o) >= :minimumOrders
+        ORDER BY orderCount DESC, c.id ASC
+    """)
+    List<CustomerOrderSummary> findCustomerWithNOrders(@Param("minimumOrders") long minimumOrders);
 }

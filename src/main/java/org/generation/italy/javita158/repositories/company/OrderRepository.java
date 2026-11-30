@@ -1,7 +1,12 @@
 package org.generation.italy.javita158.repositories.company;
 
 import org.generation.italy.javita158.model.company.Order;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -24,26 +29,63 @@ public interface OrderRepository extends JpaRepository<Order, Integer> {
     // Dato String country, trovare gli ordini di clienti residenti in quel paese.
     // Restituire List<Order>. Usare customer.country, NON shipCountry (destinazione).
     // Gli ordini senza cliente non devono corrispondere.
+    List<Order> findByCustomerCountry(String country);
+
+    @Query("""
+        SELECT o 
+        FROM Order o
+        WHERE o.customer.country = :country
+            """)
+    List<Order> findByCustomerCountryJpql(@Param("country") String country);
 
     // TODO OR4 [Livello 3 - JPQL, CONFRONTO FRA ATTRIBUTI]
     // Trovare gli ordini spediti DOPO la loro requiredDate: List<Order> per id.
     // Escludere ordini non spediti e ordini spediti esattamente alla data richiesta.
     // Non serve una data in ingresso: confrontare i due attributi dello stesso ordine.
+    @Query("""
+        SELECT o
+        FROM Order o
+        WHERE o.shippedDate > o.requiredDate
+        ORDER BY o.id ASC
+        """)
+    List<Order> findLateShippedOrders();
 
     // TODO OR5 [Livello 4 - DERIVATA, SLICE]
     // Dati String shipCountry e Pageable, restituire Slice<Order> degli ordini spediti
     // verso quel paese (qui si filtra la destinazione, non il paese del cliente).
     // Includere anche ordini in attesa di spedizione. Ordinare dal chiamante per id.
     // Spiegare perché Slice offre hasNext(), ma non getTotalElements().
+    Slice<Order> findByShipCountry(String shipCountry, Pageable pageable);
 
     // TODO OR6 [Livello 4 - JPQL, PAGE E PIÙ RELAZIONI]
     // Dati String country, Integer managerId e Pageable, cercare gli ordini il cui
     // cliente vive nel paese richiesto E il cui employee ha quel manager diretto.
     // Restituire Page<Order>; escludere cliente o manager assenti. Ordinare per id
     // tramite Pageable. Questo percorso è più lungo, ma non implica GROUP BY.
+    @Query("""
+        SELECT o
+        FROM Order o INNER JOIN o.customer c INNER JOIN o.employee e
+        WHERE c.country = :country AND e.manager.id = :managerId
+    """)
+    Page<Order> findAllOrdersByCountryAndManager(@Param("country") String country,
+                                                 @Param("managerId") Integer managerId,
+                                                 Pageable pageable);
+
 
     // TODO OR7 [Livello 5 - JPQL, SOTTOQUERY CORRELATA]
     // Trovare gli ordini con freight maggiore della media degli ordini dello STESSO
     // cliente. Restituire List<Order> per id. Escludere gli ordini senza cliente.
     // Se il cliente ha un solo ordine, quell'ordine non supera la propria media.
+    @Query("""
+        SELECT o
+        FROM Order o
+        WHERE o.customer IS NOT NULL AND 
+            o.freight > (
+            SELECT AVG(o2.freight)
+            FROM Order o2
+            WHERE o.customer = o2.customer
+            )
+        ORDER BY o.id ASC
+    """)
+    List<Order> findOrdersWithFreightAboveCustomerAverage();
 }
