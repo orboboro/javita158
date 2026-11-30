@@ -53,8 +53,8 @@ class CategoryRepositoryTest {
 
         // 3. ASSERT: entrambe le corrispondenze, nessun altro risultato.
         // Non c'è ORDER BY: non presumiamo un ordine. Gli id sono quelli assegnati in @Sql.
-        assertThat(result)
-                .extracting(Category::getId)
+        assertThat(result)  // assertThat assume da solo il tipo di ritorno, ma di fatto non ci interessa, perché non ci servirà mai storare questo valore in una variabile
+                .extracting(Category::getId)// non volgimao lavorare con l'intero oggetto category, ma solo col suo id
                 .containsExactlyInAnyOrder(-9101, -9102);
     }
 

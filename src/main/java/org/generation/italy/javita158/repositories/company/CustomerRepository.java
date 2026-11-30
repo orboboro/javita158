@@ -64,10 +64,11 @@ public interface CustomerRepository extends JpaRepository<Customer, Integer> {
     // Escludere ordini senza cliente; ordinare per conteggio decrescente, poi id.
     // Due clienti con lo stesso nome devono restare due gruppi distinti.
     @Query("""
-        select new CustomerOrderSummary(c.id, c.companyName, count(*))
-        from Order o join fetch o.customer c
-        group by c.id
-        having count(*) >= :minimumOrders
+        select new CustomerOrderSummary(c.id, c.companyName, count(o))
+        from Order o join o.customer c
+        group by c.id, c.companyName
+        having count(o) >= :minimumOrders
+        order by count(o) desc, c.id
     """)
     List<CustomerOrderSummary> findWithMinimumOrders(@Param("minimumOrders") long minimumOrders);
 }
