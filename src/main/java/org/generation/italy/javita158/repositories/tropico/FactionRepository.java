@@ -78,4 +78,6 @@ public interface FactionRepository extends JpaRepository<Faction, Integer> {
             order by f.id
             """)
     List<Faction> findWithAverageHappinessBelowJpql(@Param("threshold") double threshold);
+
+    List<Faction> findByNameStartingWith(String pattern);
 }

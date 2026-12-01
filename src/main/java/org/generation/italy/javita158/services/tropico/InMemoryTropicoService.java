@@ -1,14 +1,12 @@
 package org.generation.italy.javita158.services.tropico;
 
+import org.generation.italy.javita158.model.tropico.Faction;
 import org.generation.italy.javita158.model.tropico.Resource;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
-import java.util.Collection;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 
 @Service // Comunica a spring che la classe seguente è una componente iniettabile, così che qaundo incontra un costruttore che si aspetta una variabile da iniettare di questo tipo, capisce che deve creare  einiettare un oggetto di questo tipo
 @Profile("in-memory & !company")
@@ -59,5 +57,35 @@ public class InMemoryTropicoService implements TropicoService {
         r.setId(id);
         resources.put(id, r);
         return r;
+    }
+
+    @Override
+    public Collection<Faction> getFactions() {
+        return List.of();
+    }
+
+    @Override
+    public Optional<Faction> findFactionById(int id) {
+        return Optional.empty();
+    }
+
+    @Override
+    public Faction createFaction(Faction f) {
+        return null;
+    }
+
+    @Override
+    public boolean updateFaction(int id, Faction newFaction) {
+        return false;
+    }
+
+    @Override
+    public boolean deleteFaction(int id) {
+        return false;
+    }
+
+    @Override
+    public Collection<Faction> findFactionsByNameStartingWith(String pattern) {
+        return List.of();
     }
 }

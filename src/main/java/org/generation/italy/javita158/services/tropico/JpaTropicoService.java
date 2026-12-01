@@ -1,5 +1,6 @@
 package org.generation.italy.javita158.services.tropico;
 
+import org.generation.italy.javita158.model.tropico.Faction;
 import org.generation.italy.javita158.model.tropico.Resource;
 import org.generation.italy.javita158.repositories.tropico.ResourceRepository;
 import org.springframework.context.annotation.Profile;
@@ -7,6 +8,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -58,5 +60,35 @@ public class JpaTropicoService implements TropicoService {
     @Override
     public Resource create(Resource r) {
         return resRepo.save(r);
+    }
+
+    @Override
+    public Collection<Faction> getFactions() {
+        return List.of();
+    }
+
+    @Override
+    public Optional<Faction> findFactionById(int id) {
+        return Optional.empty();
+    }
+
+    @Override
+    public Faction createFaction(Faction f) {
+        return null;
+    }
+
+    @Override
+    public boolean updateFaction(int id, Faction newFaction) {
+        return false;
+    }
+
+    @Override
+    public boolean deleteFaction(int id) {
+        return false;
+    }
+
+    @Override
+    public Collection<Faction> findFactionsByNameStartingWith(String pattern) {
+        return List.of();
     }
 }
