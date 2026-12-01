@@ -8,6 +8,8 @@ import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabas
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.jdbc.Sql;
 
+import java.util.List;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
 @DataJpaTest(showSql = false)
@@ -24,12 +26,13 @@ class ShipperRepositoryTest {
                 (-9101, '__SH1_EXACT__', '111-111'),
                 (-9102, '__sh1_exact__', '222-222');
             """)
-    void sh1_findByCompanyNameReturnsExactMatch() {
-        var result = repository.findByCompanyName("__SH1_EXACT__");
+    void testSh1_findByCompanyName() {
+        // 1. Cerco il corriere con nome esattamente uguale a "__SH1_EXACT__" (case-sensitive)
+        List<Shipper> result = repository.findByCompanyName("__SH1_EXACT__");
 
-        assertThat(result)
-                .extracting(Shipper::getId)
-                .containsExactly(-9101);
+        // 2. Deve restituire solo -9101 ed escludere -9102 (che è in minuscolo)
+        assertThat(result).hasSize(1);
+        assertThat(result.get(0).getId()).isEqualTo(-9101);
     }
 
     @Test
@@ -40,12 +43,15 @@ class ShipperRepositoryTest {
                 (-9203, '__SH2_Beta', '333-333'),
                 (-9204, 'Other__SH2_Alpha', '444-444');
             """)
-    void sh2_findByCompanyNameStartingWithIgnoreCaseOrdersByNameThenId() {
-        var result = repository.findByCompanyNameStartingWithIgnoreCaseOrderByCompanyNameAscIdAsc("__SH2_ALPHA");
+    void testSh2_findByCompanyNameStartingWithIgnoreCase() {
+        // 1. Cerco i corrieri il cui nome INIZIA con "__SH2_ALPHA" (ignorando maiuscole/minuscole)
+        List<Shipper> result = repository.findByCompanyNameStartingWithIgnoreCaseOrderByCompanyNameAscIdAsc("__SH2_ALPHA");
 
-        assertThat(result)
-                .extracting(Shipper::getId)
-                .containsExactly(-9202, -9201);
+        // 2. Deve trovare solo i primi 2 (-9202 e -9201), escludendo -9203 (Beta) e -9204 (che lo contiene a metà, non all'inizio)
+        //    Ordinati prima per nome e poi per ID crescente (-9202 prima di -9201)
+        assertThat(result).hasSize(2);
+        assertThat(result.get(0).getId()).isEqualTo(-9202);
+        assertThat(result.get(1).getId()).isEqualTo(-9201);
     }
 
     @Test
@@ -54,9 +60,11 @@ class ShipperRepositoryTest {
                 (-9302, '__SH3_Unused2', '111-111'),
                 (-9301, '__SH3_Unused1', '222-222');
             """)
-    void sh3_findUnusedShippersReturnsShippersWithoutOrdersOrderedById() {
-        var result = repository.findUnusedShippers();
+    void testSh3_findUnusedShippers() {
+        // 1. Cerco i corrieri che non sono mai stati usati in nessun ordine (NOT EXISTS)
+        List<Shipper> result = repository.findUnusedShippers();
 
+        // 2. Verifico che i due corrieri appena inseriti (e mai usati) compaiano nell'ordine corretto per ID (-9302 prima di -9301)
         assertThat(result)
                 .extracting(Shipper::getId)
                 .containsSubsequence(-9302, -9301);
