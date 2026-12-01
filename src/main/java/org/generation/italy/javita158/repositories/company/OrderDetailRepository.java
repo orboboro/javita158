@@ -27,12 +27,12 @@ public interface OrderDetailRepository extends JpaRepository<OrderDetail, OrderD
     // categoria richiesta. Restituire List<OrderDetail>, ordinata per order.id e product.id.
     // Seguire product.category; non esiste un attributo category su OrderDetail.
 	@Query("""
-			select od from OrderDetail od
-				join od.product p
-					join p.category c
-						where c.categoryName = :categoryName
-							order by od.oder.id asc, p.id asc
-			""")
+		select od from OrderDetail od
+			join od.product p
+				join p.category c
+					where c.categoryName = :categoryName
+						order by od.oder.id asc, p.id asc
+	""")
 	List<OrderDetail> findByProductCategoryName (@Param("categoryName")String categoryName);
 
     // TODO OD4 [Livello 5 - JPQL, AGGREGAZIONE SCALARE]

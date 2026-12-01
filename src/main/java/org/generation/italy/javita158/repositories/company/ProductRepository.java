@@ -2,6 +2,8 @@ package org.generation.italy.javita158.repositories.company;
 
 import org.generation.italy.javita158.model.company.Product;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -17,7 +19,7 @@ public interface ProductRepository extends JpaRepository<Product, Integer> {
     // TODO PR2 [Livello 1 - DERIVATA]
     // Dato Integer status, restituire List<Product> con quel valore di discontinued.
     // Provare 0 (in vendita) e 1 (ritirato). Non usare True/False nel nome del metodo.
-	List<Product> findBy (Integer status);
+	List<Product> findByDiscontinued (Integer status);
 
     // TODO PR3 [Livello 2 - DERIVATA]
     // Dati BigDecimal minimum e maximum, cercare unitPrice fra gli estremi INCLUSI.
@@ -28,12 +30,28 @@ public interface ProductRepository extends JpaRepository<Product, Integer> {
     // Dato String categoryName, trovare i prodotti della categoria con quel nome.
     // Restituire List<Product>. Prima attraversare category.categoryName nel nome
     // del metodo, poi riscrivere la ricerca con un JOIN in JPQL. Confrontare gli id.
+	List<Product> findByCategoryCategoryName(String categoryName);
+
+	@Query("""
+			select p from Product p
+				join p.category c
+					where c.categoryName = :categoryName
+			""")
+	List<Product> findByCategoryCategoryNameJPQL (@Param("categoryName")String categoryName);
+
 
     // TODO PR5 [Livello 3 - JPQL, PARENTESI]
     // Dati BigDecimal threshold e String country, trovare i prodotti per cui:
     // discontinued = 0 E (unitPrice < threshold O supplier.country = country).
     // Restituire List<Product>, ordinata per id. Un prodotto ritirato va sempre escluso,
     // anche se il suo fornitore è del paese richiesto. Riflettere sulla precedenza AND/OR.
+	@Query("""
+			select p from Product p
+				join p.supplier s
+					where p.discontinued = 0 and p.unitPrice > :threshold or s.country = :country
+						order by p.id asc
+				""")
+	List<Product> findByPriceOrCountry (@Param("threshold") BigDecimal threshold, @Param("country") String country);
 
     // TODO PR6 [Livello 4 - JPQL, PAGE]
     // Come PR4, ma Page<Product> con String categoryName e Pageable.

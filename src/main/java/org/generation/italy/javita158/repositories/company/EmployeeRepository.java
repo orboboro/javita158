@@ -56,9 +56,9 @@ public interface EmployeeRepository extends JpaRepository<Employee, Integer> {
     // Contare gli Order il cui employee è il dipendente della query esterna.
 
 	@Query("""
-		select e from Employee e
-			where (select count(o.id) from Order o where o.employee = e) > :minimumOrders
-				order by e.id ASC
-		""")
+	select e from Employee e
+		where (select count(o) from Order o where o.employee = e) > :minimumOrders
+			order by e.id ASC
+	""")
 	List<Employee> findEmployeesWithMoreThanASpecificNumberOrders (@Param("minimumOrders") long minimumOrders);
 }

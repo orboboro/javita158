@@ -1,6 +1,8 @@
 package org.generation.italy.javita158.repositories.company;
 
 import org.generation.italy.javita158.model.company.Customer;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -13,7 +15,7 @@ public interface CustomerRepository extends JpaRepository<Customer, Integer> {
     // TODO CU1 [Livello 1 - DERIVATA]
     // Dato String country, restituire List<Customer> dei clienti di quel paese.
     // Il confronto è esatto; non è richiesta una conversione maiuscole/minuscole.
-	List<Customer> findByRegion (String country);
+	List<Customer> findByCountry (String country);
 
     // TODO CU2 [Livello 1 - DERIVATA]
     // Restituire List<Customer> dei clienti con region null. Nessun parametro.
@@ -34,19 +36,26 @@ public interface CustomerRepository extends JpaRepository<Customer, Integer> {
     // Confrontare la sequenza degli id restituiti dalle due versioni.
 	@Query("""
 		select c from Customer c
-			where c.city = :country and c.country = :companyName
+			where c.country = :country and c.city = :city
 				order by c.companyName ASC, c.id ASC
 	""")
-	List<Customer> findByCountryAndCityOrderByCompanyNameAscIdAscJPQL (@Param("contry")String country, @Param("city") String city);
+	List<Customer> findByCountryAndCityOrderByCompanyNameAscIdAscJPQL (@Param("country")String country, @Param("city") String city);
 
     // TODO CU6 [Livello 4 - DERIVATA, PAGE]
     // Come CU1, ma restituire Page<Customer> e accettare anche Pageable.
     // Dal chiamante richiedere pagine di 5, ordinate per companyName e poi id.
     // Controllare contenuto, totale, numero di pagine e una pagina oltre la fine.
+	Page<Customer> findByCountry (String country, Pageable pageable);
 
     // TODO CU7 [Livello 5 - JPQL, NOT EXISTS]
     // Restituire List<Customer> dei clienti che non hanno mai fatto ordini, per id.
     // La sottoquery deve correlare Order.customer al cliente della query esterna.
+	@Query("""
+	select c from Customer c
+		where not exists (select o from Order o where o.customer = c)
+			order by c.id
+	""")
+	List<Customer> findCustomersWithoutOrders ();
 
     // TODO CU8 [Livello 5 - JPQL, GROUP BY/HAVING + DTO]
     // Dato long minimumOrders >= 1, produrre una riga per cliente con almeno N ordini.
