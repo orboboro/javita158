@@ -2,6 +2,7 @@ package org.generation.italy.javita158.services.tropico;
 
 import org.generation.italy.javita158.model.tropico.Faction;
 import org.generation.italy.javita158.model.tropico.Resource;
+import org.generation.italy.javita158.repositories.tropico.FactionRepository;
 import org.generation.italy.javita158.repositories.tropico.ResourceRepository;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
@@ -17,9 +18,12 @@ public class JpaTropicoService implements TropicoService {
 
     private final ResourceRepository resRepo;
 
-    public JpaTropicoService(ResourceRepository resRepo) {
+    private final FactionRepository facRepo;
+
+    public JpaTropicoService(ResourceRepository resRepo, FactionRepository facRepo) {
         this.resRepo = resRepo;
         IO.println(resRepo.getClass().getName());
+        this.facRepo = facRepo;
     }
 
     @Override
@@ -64,27 +68,40 @@ public class JpaTropicoService implements TropicoService {
 
     @Override
     public Collection<Faction> getFactions() {
-        return List.of();
+        return facRepo.findAll();
     }
 
     @Override
     public Optional<Faction> findFactionById(int id) {
-        return Optional.empty();
+        return facRepo.findById(id);
     }
 
     @Override
     public Faction createFaction(Faction f) {
-        return null;
+        return facRepo.save(f);
     }
 
     @Override
     public boolean updateFaction(int id, Faction newFaction) {
-        return false;
+        Optional<Faction> toUpdate = facRepo.findById(id);
+        if (toUpdate.isEmpty()) {
+            return false;
+        }
+        Faction existing = toUpdate.get();
+        existing.setName(newFaction.getName());
+        existing.setDescription(newFaction.getDescription());
+        facRepo.save(existing);
+        return true;
     }
 
     @Override
     public boolean deleteFaction(int id) {
-        return false;
+        Optional<Faction> toDelete = facRepo.findById(id);
+        if (toDelete.isEmpty()) {
+            return false;
+        }
+        facRepo.delete(toDelete.get());
+        return true;
     }
 
     @Override
