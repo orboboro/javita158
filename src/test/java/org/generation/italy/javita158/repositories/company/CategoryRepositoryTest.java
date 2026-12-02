@@ -8,7 +8,9 @@ import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabas
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.jdbc.Sql;
 
-import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThat; //importa in questo file un metodo statico senza mettere il nome della classe davanti
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Esempio per CA1: prepara i dati, chiama il repository, verifica il risultato.
@@ -27,23 +29,24 @@ import static org.assertj.core.api.Assertions.assertThat;
  *
  * Esecuzione: mvn -B -Dtest=CategoryRepositoryTest test
  */
-@DataJpaTest(showSql = false)
+@DataJpaTest(showSql = false) //UnitTest che necessita di Spring Data JPA (showSql = false per non ricevere output dal test)
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE) // In un caso reale, è buona norma sostituire il database con un database di test
-@ActiveProfiles("company")
+@ActiveProfiles("company") //fa partire l'app con il file del db company
 @Sql(statements = """
         insert into categories (categoryid, categoryname, description) values
             (-9101, '__CA1_MATCH__', 'Prima categoria del test'),
             (-9102, '__CA1_MATCH__', 'Seconda categoria del test'),
             (-9103, '__CA1_MATCH__X', 'Nome più lungo'),
             (-9104, '__ca1_match__', 'Nome in minuscolo');
-        """)
+        """) //permette di lanciare l'applicazione utilizzando degli id e nomi improbabili
+
 class CategoryRepositoryTest {
 
     @Autowired // Segnala che facciamo field injaction: questa variabile sarà generata da Spring e iniettata come valore del field
     private CategoryRepository repository;
 
     @Test
-    void findByCategoryNameReturnsAllAndOnlyExactMatches() {
+    void findByCategoryNameReturnsAllAndOnlyExactMatches() {  //nome buono solo per i test, perchè non bisogna invocarlo, quindi anche se troppo lungo fa nulla
         // 1. ARRANGE: @Sql ha inserito due nomi uguali, uno più lungo e uno in minuscolo.
 
         // 2. ACT: chiamare il metodo che vogliamo verificare.
@@ -51,6 +54,18 @@ class CategoryRepositoryTest {
 
         // 3. ASSERT: entrambe le corrispondenze, nessun altro risultato.
         // Non c'è ORDER BY: non presumiamo un ordine. Gli id sono quelli assegnati in @Sql.
+        assertEquals(2, result.size()); //mi aspetto di trovare 2 righe che hanno lo stesso nome
+
+
+        //primo modo per fare assertThat di sotto
+        for(int i = 0; i < result.size(); i++){
+            assertTrue(result.get(i).getId() == -9101 || result.get(i).getId() == -9102);
+        }
+
+        //secondo modo per fare assertThat di sotto
+        boolean idMatch = result.stream().map(Category :: getId).allMatch(id -> id == -9101 || id == -9102);
+        assertTrue(idMatch);
+
         assertThat(result)
                 .extracting(Category::getId)
                 .containsExactlyInAnyOrder(-9101, -9102);
