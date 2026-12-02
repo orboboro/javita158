@@ -1,6 +1,7 @@
 package org.generation.italy.javita158.repositories.company;
 
 import org.generation.italy.javita158.model.company.Customer;
+import org.generation.italy.javita158.repositories.company.projections.CustomerOrderSummary;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -63,4 +64,13 @@ public interface CustomerRepository extends JpaRepository<Customer, Integer> {
     // Usare il DTO già fornito e SELECT NEW; raggruppare per id e nome del cliente.
     // Escludere ordini senza cliente; ordinare per conteggio decrescente, poi id.
     // Due clienti con lo stesso nome devono restare due gruppi distinti.
+	@Query("""
+		select new org.generation.italy.javita158.repositories.company.projections.CustomerOrderSummary (c.id, c.companyName, count(o))
+			from Customer c
+				join c.orders o
+						group by c.id, c.companyName
+							having count(o) >= :minimumOrders
+								order by count(o) desc, c.id asc
+	""")
+	List<CustomerOrderSummary> findCustomersWithMinimumNOrders (@Param("minimumOrders")long minimumOrders);
 }
