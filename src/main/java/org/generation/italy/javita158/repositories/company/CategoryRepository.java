@@ -36,9 +36,9 @@ public interface CategoryRepository extends JpaRepository<Category, Integer> {
     // Restituire List<Category> delle categorie senza alcun prodotto, in ordine di id.
     // Category non contiene una collezione products: partire da Product nella sottoquery.
     @Query("""
-    select c from Category c
-        where not exists (select p from Product p where p.category = c)
-            order by c.id
+        select c from Category c
+        where not exists (select 1 from Product p where p.category = c)
+        order by c.id
     """)
     List<Category> findCategoriesWithoutProducts ();
 

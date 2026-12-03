@@ -43,9 +43,9 @@ public interface OrderRepository extends JpaRepository<Order, Integer> {
     // Escludere ordini non spediti e ordini spediti esattamente alla data richiesta.
     // Non serve una data in ingresso: confrontare i due attributi dello stesso ordine.
 	@Query("""
-			select o from Order o
-				where o.requiredDate < o.shippedDate
-			""")
+		select o from Order o
+		where o.requiredDate < o.shippedDate
+	""")
 	List<Order> findLateShippedOrders ();
 
     // TODO OR5 [Livello 4 - DERIVATA, SLICE]
@@ -62,10 +62,10 @@ public interface OrderRepository extends JpaRepository<Order, Integer> {
     // tramite Pageable. Questo percorso è più lungo, ma non implica GROUP BY.
 	@Query("""
 		select o from Order o
-			join customer c
-				join employee e
-					join e.manager m
-						where c.country = :country and m.id = :managerId
+		join customer c
+		join employee e
+		join e.manager m
+		where c.country = :country and m.id = :managerId
 	""")
 	Page<Order> findByCustomerCountryAndManagerId(@Param("country")String country, @Param("managerId")Integer managerId, Pageable pageable);
 
@@ -73,4 +73,17 @@ public interface OrderRepository extends JpaRepository<Order, Integer> {
     // Trovare gli ordini con freight maggiore della media degli ordini dello STESSO
     // cliente. Restituire List<Order> per id. Escludere gli ordini senza cliente.
     // Se il cliente ha un solo ordine, quell'ordine non supera la propria media.
+	@Query("""
+    	select o
+    	from Order o
+    	where o.customer is not null
+      	and o.freight > (
+         	 select avg(o2.freight)
+         	 from Order o2
+        	  where o2.customer = o.customer
+      	)
+    	order by o.id
+    """)
+	List<Order> findOrdersWithFreightAboveCustomerAverage();
+
 }

@@ -45,8 +45,8 @@ public interface EmployeeRepository extends JpaRepository<Employee, Integer> {
     // Usare SELECT NEW con la classe fornita e ordinare per employeeId crescente.
 	@Query("""
 		select new org.generation.italy.javita158.repositories.company.projections.EmployeeManagerView(e.id, e.lastName, m.lastName)
-			from Employee e left join e.manager m
-				order by e.id
+		from Employee e left join e.manager m
+		order by e.id
 		""")
 	List<EmployeeManagerView> findAllFromManager();
 
@@ -56,9 +56,9 @@ public interface EmployeeRepository extends JpaRepository<Employee, Integer> {
     // Contare gli Order il cui employee è il dipendente della query esterna.
 
 	@Query("""
-	select e from Employee e
+		select e from Employee e
 		where (select count(o) from Order o where o.employee = e) > :minimumOrders
-			order by e.id ASC
+		order by e.id ASC
 	""")
 	List<Employee> findEmployeesWithMoreThanASpecificNumberOrders (@Param("minimumOrders") long minimumOrders);
 }

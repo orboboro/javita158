@@ -37,8 +37,8 @@ public interface CustomerRepository extends JpaRepository<Customer, Integer> {
     // Confrontare la sequenza degli id restituiti dalle due versioni.
 	@Query("""
 		select c from Customer c
-			where c.country = :country and c.city = :city
-				order by c.companyName ASC, c.id ASC
+		where c.country = :country and c.city = :city
+		order by c.companyName ASC, c.id ASC
 	""")
 	List<Customer> findByCountryAndCityOrderByCompanyNameAscIdAscJPQL (@Param("country")String country, @Param("city") String city);
 
@@ -52,13 +52,13 @@ public interface CustomerRepository extends JpaRepository<Customer, Integer> {
     // Restituire List<Customer> dei clienti che non hanno mai fatto ordini, per id.
     // La sottoquery deve correlare Order.customer al cliente della query esterna.
 	@Query("""
-	select c from Customer c
+		select c from Customer c
 		where not exists (select o from Order o where o.customer = c)
-			order by c.id
+		order by c.id
 	""")
 	List<Customer> findCustomersWithoutOrders ();
 
-    // TODO CU8 [Livello 5 - JPQL, GROUP BY/HAVING + DTO]
+	// TODO CU8 [Livello 5 - JPQL, GROUP BY/HAVING + DTO]
     // Dato long minimumOrders >= 1, produrre una riga per cliente con almeno N ordini.
     // Restituire List<CustomerOrderSummary>: customerId, companyName, orderCount.
     // Usare il DTO già fornito e SELECT NEW; raggruppare per id e nome del cliente.
@@ -66,11 +66,11 @@ public interface CustomerRepository extends JpaRepository<Customer, Integer> {
     // Due clienti con lo stesso nome devono restare due gruppi distinti.
 	@Query("""
 		select new org.generation.italy.javita158.repositories.company.projections.CustomerOrderSummary (c.id, c.companyName, count(o))
-			from Customer c
-				join c.orders o
-						group by c.id, c.companyName
-							having count(o) >= :minimumOrders
-								order by count(o) desc, c.id asc
+		from Customer c
+		join c.orders o
+		group by c.id, c.companyName
+		having count(o) >= :minimumOrders
+		order by count(o) desc, c.id asc
 	""")
 	List<CustomerOrderSummary> findCustomersWithMinimumNOrders (@Param("minimumOrders")long minimumOrders);
 }
