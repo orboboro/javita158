@@ -1,6 +1,7 @@
 package org.generation.italy.javita158.repositories.company;
 
 import org.generation.italy.javita158.model.company.Product;
+import org.generation.italy.javita158.repositories.company.projections.CategoryProductSummary;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -78,10 +79,24 @@ public interface ProductRepository extends JpaRepository<Product, Integer> {
     // TODO PR8 [Livello 5 - JPQL, SOTTOQUERY]
     // Restituire List<Product> con unitPrice maggiore della media di TUTTI i prodotti,
     // inclusi quelli ritirati. Ordinare per prezzo decrescente, poi id crescente.
+    @Query("""
+    select p from Product p 
+    where p.unitPrice > (select avg(psub.unitPrice) from Product psub)
+    order by p.unitPrice desc, p.id
+    """)
+    List<Product> findByUnitPriceBiggerThanAllProductAvg();
 
     // TODO PR9 [Livello 5 - JPQL, GROUP BY/HAVING + DTO]
     // Dato long minimumProducts >= 1, produrre una riga per categoria con almeno N prodotti.
     // Restituire List<CategoryProductSummary>: categoryId, categoryName, productCount,
     // averagePrice. Includere prodotti ritirati; escludere categorie senza prodotti.
     // Usare SELECT NEW con la classe fornita; ordinare per categoryId crescente.
+    @Query("""
+    select new org.generation.italy.javita158.repositories.company.projections.CategoryProductSummary(c.id, c.categoryName, count(p), avg(p.unitPrice) )
+    from Product p join p.category c
+    group by c.id, c.categoryName
+    having count(p) > :minimumProducts
+    order by c.id
+    """)
+    List<CategoryProductSummary> findByMinimumProductsPerCategory(@Param("minimumProducts") long minimumProducts);
 }

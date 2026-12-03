@@ -5,6 +5,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.math.BigDecimal;
 import java.util.Collection;
 import java.util.List;
 
@@ -38,4 +39,11 @@ public interface SupplierRepository extends JpaRepository<Supplier, Integer> {
     // Dato BigDecimal threshold, trovare i fornitori con almeno un prodotto
     // non ritirato (discontinued = 0) e con unitPrice strettamente maggiore della soglia.
     // Restituire List<Supplier>, ogni fornitore una sola volta, in ordine di id.
+    @Query("""
+        select distinct s
+        from Supplier s
+        where exists (select 1 from Product p where p.supplier = s and p.discontinued = 0 and p.unitPrice > :threshold)
+        order by s.id
+    """)
+    List<Supplier> findByUnitPriceAndWithAtLeastOneNotDiscontinuedProduct(@Param("threshold") BigDecimal threshold);
 }

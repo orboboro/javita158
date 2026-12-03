@@ -52,4 +52,12 @@ public interface EmployeeRepository extends JpaRepository<Employee, Integer> {
     // Restituire List<Employee> che hanno gestito più di long minimumOrders ordini.
     // minimumOrders >= 0; confronto strettamente maggiore; ordinamento per id.
     // Contare gli Order il cui employee è il dipendente della query esterna.
+    @Query("""
+        select e from Employee e
+        where (select count(o) from Orders o where o.employee = e) > :minimumOrders
+        order by e.id
+    """)
+    // Il count introduce la dinamica dell'iterazione
+
+    List<Employee> findWithMoreThanMinimumOrders(@Param("minimumOrders") long minimumOrders);
 }

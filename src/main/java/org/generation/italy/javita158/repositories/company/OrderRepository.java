@@ -75,4 +75,11 @@ public interface OrderRepository extends JpaRepository<Order, Integer> {
     // Trovare gli ordini con freight maggiore della media degli ordini dello STESSO
     // cliente. Restituire List<Order> per id. Escludere gli ordini senza cliente.
     // Se il cliente ha un solo ordine, quell'ordine non supera la propria media.
+    @Query("""
+        select o
+        from Order o
+        where o.customer is not null and o.freight > (select avg(osub.freight) from Order osub where osub.customer = o.customer)
+        order by o.id
+    """)
+    List<Order> findByFreightBiggerThanSameCustomerFreightAvg();
 }
