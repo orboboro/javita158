@@ -33,7 +33,7 @@ public interface OrderDetailRepository extends JpaRepository<OrderDetail, OrderD
 		join od.product p
 		join p.category c
 		where c.categoryName = :categoryName
-		order by od.oder.id asc, p.id asc
+		order by od.order.id asc, p.id asc
 	""")
 	List<OrderDetail> findByProductCategoryName (@Param("categoryName")String categoryName);
 
@@ -47,7 +47,7 @@ public interface OrderDetailRepository extends JpaRepository<OrderDetail, OrderD
 		from OrderDetail od
 		where od.order.id = :orderId
 	""")
-	BigDecimal getOrderAmountFromOrderId(@Param("oderId")Integer orderId);
+	BigDecimal getOrderAmountFromOrderId(@Param("orderId")Integer orderId);
 
     // TODO OD5 [Livello 5 - JPQL, GROUP BY/HAVING + DTO]
     // Dato long minimumQuantity >= 1, riportare i prodotti la cui quantità totale

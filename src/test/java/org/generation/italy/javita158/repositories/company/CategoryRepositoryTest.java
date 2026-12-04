@@ -30,12 +30,35 @@ import static org.assertj.core.api.Assertions.assertThat;
 @DataJpaTest(showSql = false)
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE) // In un caso reale, è buona norma sostituire il database con un database di test
 @ActiveProfiles("company")
+//
+// Dati aggiunti per CA2-CA4 (id -9105..-9108):
+//
+//   categoria  nome      description                       prodotti
+//   -9101      __CA1_MATCH__  ...                          -9101 (in vendita)
+//   -9105      __CA2_B   'contiene __ca2_kw__ in minuscolo' -9102 (RITIRATO: conta comunque)
+//   -9106      __CA2_A   'testo __CA2_KW__ maiuscolo'      nessuno
+//   -9107      __CA2_A   '__Ca2_Kw__ all''inizio'          nessuno  (stesso nome di -9106)
+//   -9108      __CA2_C   'abca2xkwcd'                      nessuno  ("_" jolly: NON deve corrispondere)
+//   -9102, -9103, -9104                                    nessuno
+//
+// Nel database reale c'è già una categoria senza prodotti: per CA4 filtrare gli id -9108..-9101.
 @Sql(statements = """
         insert into categories (categoryid, categoryname, description) values
             (-9101, '__CA1_MATCH__', 'Prima categoria del test'),
             (-9102, '__CA1_MATCH__', 'Seconda categoria del test'),
             (-9103, '__CA1_MATCH__X', 'Nome più lungo'),
-            (-9104, '__ca1_match__', 'Nome in minuscolo');
+            (-9104, '__ca1_match__', 'Nome in minuscolo'),
+            (-9105, '__CA2_B', 'contiene __ca2_kw__ in minuscolo'),
+            (-9106, '__CA2_A', 'testo __CA2_KW__ maiuscolo'),
+            (-9107, '__CA2_A', '__Ca2_Kw__ all''inizio'),
+            (-9108, '__CA2_C', 'abca2xkwcd');
+
+        insert into suppliers (supplierid, companyname, contactname, contacttitle, address, city, region, postalcode, country, phone, fax) values
+            (-9190, '__CA_SUP', 'Test', 'Owner', 'Via Test', 'Roma', null, null, 'Italy', '000', null);
+
+        insert into products (productid, productname, supplierid, categoryid, unitprice, discontinued) values
+            (-9101, '__CA_P1', -9190, -9101, 10.00, 0),
+            (-9102, '__CA_P2', -9190, -9105, 10.00, 1);
         """)
 class CategoryRepositoryTest {
 
@@ -65,5 +88,27 @@ class CategoryRepositoryTest {
 
         // ASSERT: una ricerca senza corrispondenze restituisce una lista vuota, non null.
         assertThat(result).isEmpty();
+    }
+
+    @Test
+    void findByDescriptionContainingIgnoreCaseOrderByCategoryNameAscIdAsc() {
+        // "__CA2_KW__" (e "__ca2_kw__") -> [-9107, -9106, -9105]
+        //   -9107 e -9106 hanno lo stesso nome "__CA2_A": vince l'id più piccolo; poi "__CA2_B".
+        //   Il testo può stare all'inizio (-9107), in mezzo (-9106, -9105).
+        //   NON -9108 ("abca2xkwcd"): corrisponderebbe solo se "_" fosse trattato come jolly.
+        // "__CA2_NESSUNO__" -> lista vuota
+    }
+
+    @Test
+    void findByCategoryNameJPQA() {
+        // Stessi casi di CA1: "__CA1_MATCH__" -> -9101, -9102 (insieme di id uguale alla derivata)
+        // "__CA1_NONE__" -> lista vuota
+    }
+
+    @Test
+    void findCategoriesWithoutProducts() {
+        // Filtrare -9108..-9101: [-9108, -9107, -9106, -9104, -9103, -9102] (id crescente)
+        //   NON -9101: ha un prodotto in vendita
+        //   NON -9105: il suo unico prodotto è RITIRATO, ma è pur sempre un prodotto
     }
 }

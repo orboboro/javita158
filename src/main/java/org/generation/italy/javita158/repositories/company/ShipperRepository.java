@@ -2,6 +2,7 @@ package org.generation.italy.javita158.repositories.company;
 
 import org.generation.italy.javita158.model.company.Shipper;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 
 import java.util.List;
 
@@ -10,6 +11,7 @@ public interface ShipperRepository extends JpaRepository<Shipper, Integer> {
 
     // TODO SH1 [Livello 1 - DERIVATA]
     // Dato String name, restituire List<Shipper> con companyName esattamente uguale.
+	List<Shipper> findByCompanyName(String name);
 
     // TODO SH2 [Livello 2 - DERIVATA]
     // Dato String prefix, cercare i corrieri il cui companyName INIZIA con quel testo.
@@ -19,4 +21,10 @@ public interface ShipperRepository extends JpaRepository<Shipper, Integer> {
     // TODO SH3 [Livello 5 - JPQL, NOT EXISTS]
     // Trovare i corrieri mai utilizzati da un ordine: List<Shipper> in ordine di id.
     // Shipper non contiene una collezione orders; la relazione è Order.shipper.
+	@Query("""
+		select s from Shipper s
+		where not exists (select 1 from Order o where o.shipper = s)
+		order by s.id
+	""")
+	List<Shipper> findUnusedShippers();
 }

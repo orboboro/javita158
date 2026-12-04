@@ -45,6 +45,7 @@ public interface OrderRepository extends JpaRepository<Order, Integer> {
 	@Query("""
 		select o from Order o
 		where o.requiredDate < o.shippedDate
+		order by o.id
 	""")
 	List<Order> findLateShippedOrders ();
 
@@ -62,8 +63,8 @@ public interface OrderRepository extends JpaRepository<Order, Integer> {
     // tramite Pageable. Questo percorso è più lungo, ma non implica GROUP BY.
 	@Query("""
 		select o from Order o
-		join customer c
-		join employee e
+		join o.customer c
+		join o.employee e
 		join e.manager m
 		where c.country = :country and m.id = :managerId
 	""")

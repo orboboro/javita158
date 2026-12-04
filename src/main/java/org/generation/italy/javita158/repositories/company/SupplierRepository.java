@@ -5,6 +5,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.math.BigDecimal;
 import java.util.Collection;
 import java.util.List;
 
@@ -28,7 +29,6 @@ public interface SupplierRepository extends JpaRepository<Supplier, Integer> {
     // TODO SU4 [Livello 3 - JPQL]
     // Riscrivere SU2 con IN e un parametro nominato; restituire List<Supplier>.
     // Confrontare gli insiemi di id, senza presumere un ordine implicito.
-
 	@Query("""
 			select s from Supplier s
 				where s.country in :countries
@@ -40,4 +40,10 @@ public interface SupplierRepository extends JpaRepository<Supplier, Integer> {
     // Dato BigDecimal threshold, trovare i fornitori con almeno un prodotto
     // non ritirato (discontinued = 0) e con unitPrice strettamente maggiore della soglia.
     // Restituire List<Supplier>, ogni fornitore una sola volta, in ordine di id.
+	@Query("""
+		select s from Supplier s
+		where exists (select p from Product p where p.supplier = s and p.unitPrice > :threshold and p.discontinued = 0)
+		order by s.id asc
+	""")
+	List<Supplier> findSuppliersWithActiveProductPricedAbove(@Param("threshold") BigDecimal threshold);
 }

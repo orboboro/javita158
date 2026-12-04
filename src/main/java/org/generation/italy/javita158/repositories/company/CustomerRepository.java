@@ -21,6 +21,7 @@ public interface CustomerRepository extends JpaRepository<Customer, Integer> {
     // TODO CU2 [Livello 1 - DERIVATA]
     // Restituire List<Customer> dei clienti con region null. Nessun parametro.
     // Una stringa vuota non equivale a null.
+	List<Customer> findByRegionIsNull();
 
     // TODO CU3 [Livello 2 - DERIVATA]
     // Dati String country e String city, restituire i clienti che soddisfano ENTRAMBI.
