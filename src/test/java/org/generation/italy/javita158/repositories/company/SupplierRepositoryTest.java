@@ -1,5 +1,6 @@
 package org.generation.italy.javita158.repositories.company;
 
+import org.generation.italy.javita158.model.company.Supplier;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
@@ -7,7 +8,10 @@ import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabas
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.jdbc.Sql;
 
-import static org.junit.jupiter.api.Assertions.*;
+import java.math.BigDecimal;
+import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Dati di prova (id -93xx, valori __SU_*):
@@ -48,34 +52,80 @@ class SupplierRepositoryTest {
 	@Autowired
 	private SupplierRepository repository;
 
+	/** true se l'id appartiene ai fornitori inseriti da @Sql (-9305..-9301). */
+	private static boolean isFixture(Integer id) {
+		return id >= -9305 && id <= -9301;
+	}
+
+	private static List<Integer> ids(List<Supplier> suppliers) {
+		return suppliers.stream().map(Supplier::getId).toList();
+	}
+
 	@Test
 	void findByCity() {
-		// "__SU_ROMA"    -> -9301, -9302 (NON -9303 in minuscolo, NON -9304 "__SU_ROMA2")
-		// "__SU_NESSUNA" -> lista vuota
+		// Confronto esatto: NON -9303 ("__su_roma" minuscolo), NON -9304 ("__SU_ROMA2" più lungo).
+		assertThat(repository.findByCity("__SU_ROMA"))
+				.extracting(Supplier::getId)
+				.containsExactlyInAnyOrder(-9301, -9302);
+	}
+
+	@Test
+	void findByCityReturnsAnEmptyListWhenCityDoesNotExist() {
+		assertThat(repository.findByCity("__SU_NESSUNA")).isEmpty();
 	}
 
 	@Test
 	void findByCountryIn() {
-		// List.of("__SU_ITA", "__SU_FRA")              -> -9301, -9302, -9303 (NON -9305 "__SU_ita")
-		// List.of("__SU_ITA", "__SU_NESSUNO")          -> -9301, -9302 (un paese assente non dà errore)
-		// List.of("__SU_ITA,__SU_FRA") (una stringa)   -> lista vuota
+		// Fornitori di uno QUALSIASI dei paesi. NON -9305: "__SU_ita" differisce per maiuscole.
+		assertThat(repository.findByCountryIn(List.of("__SU_ITA", "__SU_FRA")))
+				.extracting(Supplier::getId)
+				.containsExactlyInAnyOrder(-9301, -9302, -9303);
+
+		// Un paese inesistente nella collezione non dà errore: semplicemente non trova nulla.
+		assertThat(repository.findByCountryIn(List.of("__SU_ITA", "__SU_NESSUNO")))
+				.extracting(Supplier::getId)
+				.containsExactlyInAnyOrder(-9301, -9302);
+	}
+
+	@Test
+	void findByCountryInDoesNotSplitACommaSeparatedString() {
+		// Una sola stringa con la virgola è UN valore: nessun paese si chiama così.
+		assertThat(repository.findByCountryIn(List.of("__SU_ITA,__SU_FRA"))).isEmpty();
 	}
 
 	@Test
 	void countByCountry() {
-		// "__SU_ITA" -> 2   "__SU_ita" -> 1   "__SU_NESSUNO" -> 0
+		assertThat(repository.countByCountry("__SU_ITA")).isEqualTo(2);
+		assertThat(repository.countByCountry("__SU_ita")).isEqualTo(1);
+		assertThat(repository.countByCountry("__SU_NESSUNO")).isZero();
 	}
 
 	@Test
 	void findByCountryInJPQL() {
-		// Stessi casi di findByCountryIn: confrontare gli INSIEMI di id con la versione derivata.
+		var countries = List.of("__SU_ITA", "__SU_FRA");
+
+		var derived = repository.findByCountryIn(countries);
+		var jpql = repository.findByCountryInJPQL(countries);
+
+		// Stesso INSIEME di id della versione derivata (l'ordine non è un requisito).
+		assertThat(ids(jpql))
+				.containsExactlyInAnyOrder(-9301, -9302, -9303)
+				.containsExactlyInAnyOrderElementsOf(ids(derived));
 	}
 
 	@Test
 	void findSuppliersWithActiveProductPricedAbove() {
-		// Filtrare gli id -9305..-9301 (anche i fornitori reali hanno prodotti cari).
-		// 50.00 -> [-9302]          (-9301 è sulla soglia: escluso; -9302 una sola volta pur con 2 prodotti)
-		// 49.99 -> [-9302, -9301]   (ordine per id crescente)
-		// -9303 mai presente (unico prodotto ritirato), -9305 mai presente (nessun prodotto)
+		// 50.00: -9301 è ESATTAMENTE sulla soglia (escluso). -9302 ha due prodotti validi
+		// ma deve comparire UNA volta sola. -9303 ha solo un prodotto ritirato.
+		assertThat(repository.findSuppliersWithActiveProductPricedAbove(new BigDecimal("50.00")))
+				.extracting(Supplier::getId)
+				.filteredOn(SupplierRepositoryTest::isFixture)
+				.containsExactly(-9302);
+
+		// 49.99: ora anche -9301 supera la soglia. Ordine per id crescente.
+		assertThat(repository.findSuppliersWithActiveProductPricedAbove(new BigDecimal("49.99")))
+				.extracting(Supplier::getId)
+				.filteredOn(SupplierRepositoryTest::isFixture)
+				.containsExactly(-9302, -9301);
 	}
 }

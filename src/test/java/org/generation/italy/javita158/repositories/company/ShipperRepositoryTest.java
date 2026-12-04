@@ -1,5 +1,6 @@
 package org.generation.italy.javita158.repositories.company;
 
+import org.generation.italy.javita158.model.company.Shipper;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
@@ -7,7 +8,7 @@ import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabas
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.jdbc.Sql;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Dati di prova (id -95xx):
@@ -45,22 +46,39 @@ class ShipperRepositoryTest {
 	@Autowired
 	private ShipperRepository repository;
 
+	/** true se l'id appartiene ai corrieri inseriti da @Sql (-9506..-9501). */
+	private static boolean isFixture(Integer id) {
+		return id >= -9506 && id <= -9501;
+	}
+
 	@Test
 	void findByCompanyName() {
-		// "__SH_Express" -> -9501, -9502 (NON -9503 minuscolo/più lungo, NON -9505 più corto)
-		// "__SH_NESSUNO" -> lista vuota
+		// Uguaglianza esatta: entrambi i duplicati, nessuna variante (minuscolo, più lungo, più corto).
+		assertThat(repository.findByCompanyName("__SH_Express"))
+				.extracting(Shipper::getId)
+				.containsExactlyInAnyOrder(-9501, -9502);
+
+		assertThat(repository.findByCompanyName("__SH_NESSUNO")).isEmpty();
 	}
 
 	@Test
 	void findByCompanyNameStartingWithIgnoreCaseOrderByCompanyNameAscIdAsc() {
-		// "__sh_EXPRESS" -> [-9502, -9501, -9503]
-		//   stesso nome: vince l'id più piccolo; "__sh_express fast" è più lungo, quindi viene dopo.
-		//   NON -9504 (testo non all'inizio), NON -9505 (troppo corto), NON -9506 ("ab" al posto di "__").
+		var result = repository.findByCompanyNameStartingWithIgnoreCaseOrderByCompanyNameAscIdAsc("__sh_EXPRESS");
+
+		// Stesso nome "__SH_Express": vince l'id più piccolo (-9502). "__sh_express fast" è più lungo: dopo.
+		// NON -9504 (testo non all'inizio), NON -9505 (troppo corto),
+		// NON -9506 ("ab" al posto di "__": Spring tratta "_" come carattere, non come jolly).
+		assertThat(result)
+				.extracting(Shipper::getId)
+				.containsExactly(-9502, -9501, -9503);
 	}
 
 	@Test
 	void findUnusedShippers() {
-		// Filtrare -9506..-9501: [-9506, -9505, -9504, -9502]
-		// -9501 e -9503 compaiono in un ordine (anche non spedito) e vanno esclusi.
+		// -9501 e -9503 compaiono in un ordine (-9502 non è ancora spedito, ma il corriere è assegnato).
+		assertThat(repository.findUnusedShippers())
+				.extracting(Shipper::getId)
+				.filteredOn(ShipperRepositoryTest::isFixture)
+				.containsExactly(-9506, -9505, -9504, -9502);
 	}
 }

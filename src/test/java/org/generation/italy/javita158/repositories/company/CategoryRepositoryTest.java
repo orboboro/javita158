@@ -8,6 +8,8 @@ import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabas
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.jdbc.Sql;
 
+import java.util.List;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
@@ -92,23 +94,45 @@ class CategoryRepositoryTest {
 
     @Test
     void findByDescriptionContainingIgnoreCaseOrderByCategoryNameAscIdAsc() {
-        // "__CA2_KW__" (e "__ca2_kw__") -> [-9107, -9106, -9105]
-        //   -9107 e -9106 hanno lo stesso nome "__CA2_A": vince l'id più piccolo; poi "__CA2_B".
-        //   Il testo può stare all'inizio (-9107), in mezzo (-9106, -9105).
-        //   NON -9108 ("abca2xkwcd"): corrisponderebbe solo se "_" fosse trattato come jolly.
-        // "__CA2_NESSUNO__" -> lista vuota
+        // La stessa parola in due grafie diverse deve dare la stessa sequenza.
+        for (String text : List.of("__CA2_KW__", "__ca2_kw__")) {
+            var result = repository.findByDescriptionContainingIgnoreCaseOrderByCategoryNameAscIdAsc(text);
+
+            // -9107 e -9106 si chiamano entrambi "__CA2_A": vince l'id più piccolo; poi "__CA2_B".
+            // Il testo è all'inizio (-9107) o in mezzo (-9106, -9105).
+            // NON -9108 ("abca2xkwcd"): corrisponderebbe solo se "_" fosse trattato come jolly.
+            assertThat(result)
+                    .as("ricerca con '%s'", text)
+                    .extracting(Category::getId)
+                    .containsExactly(-9107, -9106, -9105);
+        }
+
+        assertThat(repository.findByDescriptionContainingIgnoreCaseOrderByCategoryNameAscIdAsc("__CA2_NESSUNO__"))
+                .isEmpty();
     }
 
     @Test
     void findByCategoryNameJPQA() {
-        // Stessi casi di CA1: "__CA1_MATCH__" -> -9101, -9102 (insieme di id uguale alla derivata)
-        // "__CA1_NONE__" -> lista vuota
+        var derived = repository.findByCategoryName("__CA1_MATCH__");
+        var jpql = repository.findByCategoryNameJPQA("__CA1_MATCH__");
+
+        // Stesso INSIEME di id della versione derivata (CA1).
+        assertThat(jpql)
+                .extracting(Category::getId)
+                .containsExactlyInAnyOrder(-9101, -9102)
+                .containsExactlyInAnyOrderElementsOf(derived.stream().map(Category::getId).toList());
+
+        assertThat(repository.findByCategoryNameJPQA("__CA1_NONE__")).isEmpty();
     }
 
     @Test
     void findCategoriesWithoutProducts() {
-        // Filtrare -9108..-9101: [-9108, -9107, -9106, -9104, -9103, -9102] (id crescente)
-        //   NON -9101: ha un prodotto in vendita
-        //   NON -9105: il suo unico prodotto è RITIRATO, ma è pur sempre un prodotto
+        // Nel database reale c'è già una categoria senza prodotti: teniamo solo le nostre.
+        // NON -9101: ha un prodotto in vendita.
+        // NON -9105: il suo unico prodotto è RITIRATO, ma è pur sempre un prodotto.
+        assertThat(repository.findCategoriesWithoutProducts())
+                .extracting(Category::getId)
+                .filteredOn(id -> id >= -9108 && id <= -9101)
+                .containsExactly(-9108, -9107, -9106, -9104, -9103, -9102);
     }
 }

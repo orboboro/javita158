@@ -149,16 +149,34 @@ class EmployeeRepositoryTest {
 
 	@Test
 	void findByLastName() {
-		// "__EM_A" -> -9202, -9205 (due persone con lo stesso cognome: ecco perché List e non Optional)
-		//   NON -9206 ("__em_a": il confronto è esatto, maiuscole comprese)
-		// "__EM_NESSUNO" -> lista vuota
+		// Due persone con lo stesso cognome: ecco perché List e non Optional.
+		// NON -9206 ("__em_a"): il confronto è esatto, maiuscole comprese.
+		assertThat(repository.findByLastName("__EM_A"))
+				.extracting(Employee::getId)
+				.containsExactlyInAnyOrder(-9202, -9205);
+
+		assertThat(repository.findByLastName("__EM_NESSUNO")).isEmpty();
 	}
 
 	@Test
 	void findEmployeesWithMoreThanASpecificNumberOrders() {
-		// Filtrare -9206..-9201 (i dipendenti reali hanno molti ordini).
-		// 0 -> [-9203, -9202]   chi ha almeno un ordine; i dipendenti con 0 ordini NON compaiono
-		// 2 -> [-9202]          -9203 ha ESATTAMENTE 2 ordini: confronto stretto, escluso
-		// 3 -> nessuno dei nostri dipendenti
+		// I dipendenti reali hanno molti ordini: teniamo solo i nostri (-9206..-9201).
+		// 0: chi ha almeno un ordine. Chi ne ha 0 NON supera 0 e resta fuori.
+		assertThat(repository.findEmployeesWithMoreThanASpecificNumberOrders(0))
+				.extracting(Employee::getId)
+				.filteredOn(id -> id >= -9206 && id <= -9201)
+				.containsExactly(-9203, -9202);
+
+		// 2: -9203 ha ESATTAMENTE 2 ordini. Il confronto è stretto (>), quindi esce.
+		assertThat(repository.findEmployeesWithMoreThanASpecificNumberOrders(2))
+				.extracting(Employee::getId)
+				.filteredOn(id -> id >= -9206 && id <= -9201)
+				.containsExactly(-9202);
+
+		// 3: -9202 ne ha esattamente 3: nessuno dei nostri dipendenti.
+		assertThat(repository.findEmployeesWithMoreThanASpecificNumberOrders(3))
+				.extracting(Employee::getId)
+				.filteredOn(id -> id >= -9206 && id <= -9201)
+				.isEmpty();
 	}
 }
